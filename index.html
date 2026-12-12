@@ -1,382 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Thumbnail Maker</title>
-    
-    <!-- Google Fonts CSS -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&family=Montserrat:wght@400;700&family=Poppins:wght@400;600;800&family=Oswald:wght@400;600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-    
-    <style>
-        .container {
-            display: flex;
-            gap: 20px;
-            padding: 20px;
-            font-family: 'Roboto', sans-serif;
-        }
-        
-        /* Thumbnail Preview Area */
-        #thumbnail-preview {
-            width: 640px;
-            height: 360px;
-            border: 2px solid #333;
-            position: relative;
-            background-size: cover;
-            background-color: #333;
-        }
-        
-        /* Controls Area */
-        .controls {
-            width: 300px;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        
-        input, select, textarea {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-family: 'Roboto', sans-serif;
-        }
-        
-        /* Editable Text Elements */
-        .editable-text {
-            position: absolute;
-            color: white;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-            cursor: move;
-            user-select: none;
-            font-family: 'Roboto', sans-serif;
-        }
-        
-        button {
-            background: #FF0000;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 5px;
-            font-family: 'Roboto', sans-serif;
-        }
-        
-        button:hover {
-            background: #CC0000;
-        }
-        
-        .font-preview {
-            font-size: 14px;
-            margin-top: 5px;
-            color: #666;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@800&family=Poppins:wght@400;800&family=Oswald:wght@600&family=Bangers&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f1f7;color:#1f2233;font:13px Poppins,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:linear-gradient(90deg,#12b8c4,#7b3ff2);color:#fff}
+h1{font-size:18px;font-weight:800;margin:0 auto 0 0}
+header button{background:#ffffff2e;color:#fff}
+header .main{background:#fff;color:#4b1fa8}
+main{display:grid;grid-template-columns:76px 270px minmax(0,1fr) 270px;min-height:calc(100vh - 58px)}
+nav{background:#fff;border-right:1px solid #e4e5ee;display:flex;flex-direction:column;gap:4px;padding:8px 4px}
+nav button{background:none;font-size:10px;padding:8px 0}
+nav b{display:block;font-size:20px}
+nav .on{background:#efe8ff;color:#6a2be2}
+aside{background:#fff;padding:14px;border-right:1px solid #e4e5ee}
+#inspect{border-left:1px solid #e4e5ee}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;margin:14px 0 0}
+#cut{margin-top:20px}
+#inspect:has(#props:not([hidden])) #hint{display:none}
+#stage{padding:28px;align-self:start;position:sticky;top:0;z-index:2;background:#f0f1f7}
+canvas{width:100%;display:block;touch-action:none;border-radius:8px;box-shadow:0 12px 40px #2a1a5e33}
+button,.file{background:#f2f3f8;color:#1f2233;border:0;border-radius:9px;padding:9px 12px;cursor:pointer;font:inherit;font-weight:600}
+button:hover,.file:hover{filter:brightness(.95)}
+button:focus-visible{outline:2px solid #7b3ff2}
+.main{background:#7b3ff2;color:#fff}
+.wide{display:block;width:100%;text-align:center}
+.file{display:inline-block}.file input{display:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{aspect-ratio:16/10;color:#fff;font:18px Anton,sans-serif;text-shadow:0 2px 6px #0008}
+label{display:block;margin-top:10px}
+input:not([type=checkbox]):not([type=color]):not([type=range]),select,textarea{width:100%;background:#fff;border:1px solid #d8dae6;border-radius:8px;padding:8px;font:inherit}
+input[type=range]{width:100%;accent-color:#7b3ff2}
+input[type=color]{width:34px;height:34px;border:0;background:none;vertical-align:middle}
+#stickers button{font-size:24px;padding:5px 8px}
+#msg{margin-top:12px;text-align:center;color:#6b6f85}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+main{display:flex;flex-direction:column}
+#stage{order:-2;padding:10px;width:100%}
+nav{order:-1;flex-direction:row;overflow-x:auto}
+nav button{flex:1;min-width:64px}
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <!-- Thumbnail Preview -->
-        <div id="thumbnail-preview">
-            <div class="editable-text" id="main-title" style="top: 50px; left: 50px; font-size: 48px;">
-                YOUR MAIN TITLE
-            </div>
-            <div class="editable-text" id="subtitle" style="top: 120px; left: 50px; font-size: 24px;">
-                Your Subtitle Here
-            </div>
-        </div>
-        
-        <!-- Controls -->
-        <div class="controls">
-            <h2>Customize Your Thumbnail</h2>
-            
-            <div class="form-group">
-                <label>Main Title</label>
-                <input type="text" id="title-input" value="YOUR MAIN TITLE">
-            </div>
-            
-            <div class="form-group">
-                <label>Subtitle</label>
-                <input type="text" id="subtitle-input" value="Your Subtitle Here">
-            </div>
-            
-            <div class="form-group">
-                <label>Title Font</label>
-                <select id="title-font">
-                    <option value="'Roboto', sans-serif">Roboto (Default)</option>
-                    <option value="'Montserrat', sans-serif">Montserrat</option>
-                    <option value="'Poppins', sans-serif">Poppins</option>
-                    <option value="'Oswald', sans-serif">Oswald</option>
-                    <option value="'Lato', sans-serif">Lato</option>
-                    <option value="Arial, sans-serif">Arial</option>
-                    <option value="'Times New Roman', serif">Times New Roman</option>
-                    <option value="'Courier New', monospace">Courier New</option>
-                </select>
-                <div class="font-preview" id="title-font-preview">Font Preview Text</div>
-            </div>
-            
-            <div class="form-group">
-                <label>Subtitle Font</label>
-                <select id="subtitle-font">
-                    <option value="'Roboto', sans-serif">Roboto (Default)</option>
-                    <option value="'Montserrat', sans-serif">Montserrat</option>
-                    <option value="'Poppins', sans-serif">Poppins</option>
-                    <option value="'Oswald', sans-serif">Oswald</option>
-                    <option value="'Lato', sans-serif">Lato</option>
-                    <option value="Arial, sans-serif">Arial</option>
-                    <option value="'Times New Roman', serif">Times New Roman</option>
-                    <option value="'Courier New', monospace">Courier New</option>
-                </select>
-                <div class="font-preview" id="subtitle-font-preview">Font Preview Text</div>
-            </div>
-            
-            <div class="form-group">
-                <label>Font Size - Main Title</label>
-                <input type="range" id="title-size" min="20" max="80" value="48">
-                <span id="title-size-value">48px</span>
-            </div>
-            
-            <div class="form-group">
-                <label>Font Size - Subtitle</label>
-                <input type="range" id="subtitle-size" min="12" max="40" value="24">
-                <span id="subtitle-size-value">24px</span>
-            </div>
-            
-            <div class="form-group">
-                <label>Title Color</label>
-                <input type="color" id="title-color" value="#ffffff">
-            </div>
-            
-            <div class="form-group">
-                <label>Subtitle Color</label>
-                <input type="color" id="subtitle-color" value="#ffffff">
-            </div>
-            
-            <div class="form-group">
-                <label>Background Image</label>
-                <input type="file" id="bg-image" accept="image/*">
-            </div>
-            
-            <div class="form-group">
-                <label>Template Style</label>
-                <select id="template-style">
-                    <option value="style1">Gaming Style</option>
-                    <option value="style2">Tech Style</option>
-                    <option value="style3">Beauty Style</option>
-                    <option value="style4">Minimal Style</option>
-                </select>
-            </div>
-            
-            <button onclick="downloadThumbnail()">Download Thumbnail</button>
-            <button onclick="resetTemplate()">Reset</button>
-        </div>
+<header>
+  <h1>Thumbnail Studio ✨</h1>
+  <button id="undo">Undo</button>
+  <button id="reset">Reset</button>
+  <button id="png" class="main">Download PNG</button>
+  <button id="jpg" class="main">Download JPG (2MB se kam)</button>
+</header>
+<main>
+<nav><button data-tab="tpl" class=on><b>▦</b>Templates</button><button data-tab="el"><b>✦</b>Elements</button><button data-tab="tx"><b>T</b>Text</button><button data-tab="up"><b>⬆</b>Uploads</button><button data-tab="bg"><b>◐</b>Background</button></nav>
+<aside id="side"><section data-panel="tpl"><h2>Templates</h2><div class="grid"><button class="card" data-t="0" style="background:linear-gradient(135deg,#ff3d00,#2b0057)">Gaming</button><button class="card" data-t="1" style="background:linear-gradient(135deg,#0061ff,#001233)">Tech</button><button class="card" data-t="2" style="background:linear-gradient(135deg,#ff5fa2,#ffc3a0)">Beauty</button><button class="card" data-t="3" style="background:linear-gradient(135deg,#00b09b,#f9d423)">Vlog</button><button class="card" data-t="4" style="background:linear-gradient(135deg,#b30000,#140000)">News</button></div></section><section data-panel="el" hidden><h2>Elements</h2><h3>Shapes</h3><div class="row"><button data-shape="arrow">Arrow</button><button data-shape="circle">Circle</button><button data-shape="burst">Burst</button><button data-shape="box">Box</button></div><h3>Stickers</h3><div class="row" id="stickers"></div></section><section data-panel="tx" hidden><h2>Text</h2><button id="addText" class="main wide">Text add karein</button></section><section data-panel="up" hidden><h2>Uploads</h2><label class="file main wide">Gallery se photo<input type="file" id="photo" accept="image/*"></label><p>Photo add karke right side se cutout banayein.</p></section><section data-panel="bg" hidden><h2>Background</h2><label>Color 1 <input type="color" id="c1"></label>
+    <label>Color 2 <input type="color" id="c2"></label>
+    <label class="file">Background photo<input type="file" id="bgFile" accept="image/*"></label>
+    <button id="bgOff">Photo hatao</button>
+    <label>Blur<input type="range" id="blur" min="0" max="20"></label>
+    <label>Brightness<input type="range" id="bright" min="30" max="170"></label>
+    <label>Sunburst rays<input type="range" id="rays" min="0" max="60"></label></section></aside>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas>
+<div id="msg">Item ko drag karein. Gol handle se size aur rotation badlein.</div></div>
+<aside id="inspect"><section id="props" hidden><h2>Edit</h2><div id="textProps">
+      <label>Text<textarea id="text" rows="2"></textarea></label>
+      <label>Font<select id="font"><option>Anton</option><option>Bebas Neue</option><option>Montserrat</option><option>Poppins</option><option>Oswald</option><option>Bangers</option><option>Noto Nastaliq Urdu</option><option>Arial</option></select></label>
+      <label><input type="checkbox" id="box"> Text ke peechay box</label>
+      <label>Box ka color <input type="color" id="boxColor"></label>
     </div>
+    <label id="colorRow">Color <input type="color" id="color"></label>
+    <div id="lineRow">
+      <label>Outline color <input type="color" id="line"></label>
+      <label>Outline motai<input type="range" id="lineW" min="0" max="30"></label>
+    </div>
+    <label>Glow / shadow<input type="range" id="glow" min="0" max="60"></label>
+    <label>Size<input type="range" id="s" min="20" max="1600"></label>
+    <label>Rotate<input type="range" id="r" min="-180" max="180"></label>
+    <label>Opacity<input type="range" id="op" min="10" max="100"></label>
+    <div class="row">
+      <button id="up">Aagay</button><button id="down">Peechay</button>
+      <button id="flip">Flip</button><button id="dup">Duplicate</button><button id="del">Delete</button>
+    </div></section>
+<section id="cut" hidden><h2>Photo cutout</h2><div class="row"><button id="ai" class="main">AI se background hatao</button><button id="restore">Original wapas</button></div>
+    <label>Haath se theek karein<select id="tool">
+      <option value="">Band (photo move karein)</option>
+      <option value="erase">Eraser brush</option>
+      <option value="back">Wapas laane wala brush</option>
+      <option value="wand">Color hatao (background par tap)</option>
+    </select></label>
+    <label>Brush size<input type="range" id="brush" min="5" max="100" value="30"></label>
+    <label>Color tolerance<input type="range" id="tol" min="5" max="150" value="45"></label></section>
+<p id="hint">Canvas par kisi item ko select karein, uske options yahan aayenge.</p></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const AI_URL='https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
+let st, sel=null, hist=[], nextId=1;
 
-    <!-- Include html2canvas library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
-    <!-- Main JavaScript Code -->
-    <script>
-        // Real-time text updating
-        document.getElementById('title-input').addEventListener('input', function(e) {
-            document.getElementById('main-title').textContent = e.target.value;
-        });
-        
-        document.getElementById('subtitle-input').addEventListener('input', function(e) {
-            document.getElementById('subtitle').textContent = e.target.value;
-        });
-        
-        // Font changing for main title
-        document.getElementById('title-font').addEventListener('change', function(e) {
-            document.getElementById('main-title').style.fontFamily = e.target.value;
-            document.getElementById('title-font-preview').style.fontFamily = e.target.value;
-        });
-        
-        // Font changing for subtitle
-        document.getElementById('subtitle-font').addEventListener('change', function(e) {
-            document.getElementById('subtitle').style.fontFamily = e.target.value;
-            document.getElementById('subtitle-font-preview').style.fontFamily = e.target.value;
-        });
-        
-        // Font size for main title
-        document.getElementById('title-size').addEventListener('input', function(e) {
-            const size = e.target.value + 'px';
-            document.getElementById('main-title').style.fontSize = size;
-            document.getElementById('title-size-value').textContent = size;
-        });
-        
-        // Font size for subtitle
-        document.getElementById('subtitle-size').addEventListener('input', function(e) {
-            const size = e.target.value + 'px';
-            document.getElementById('subtitle').style.fontSize = size;
-            document.getElementById('subtitle-size-value').textContent = size;
-        });
-        
-        // Color changing for title
-        document.getElementById('title-color').addEventListener('input', function(e) {
-            document.getElementById('main-title').style.color = e.target.value;
-        });
-        
-        // Color changing for subtitle
-        document.getElementById('subtitle-color').addEventListener('input', function(e) {
-            document.getElementById('subtitle').style.color = e.target.value;
-        });
-        
-        // Background image upload
-        document.getElementById('bg-image').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('thumbnail-preview').style.backgroundImage = 
-                        `url(${e.target.result})`;
-                }
-                reader.readAsDataURL(file);
-            }
-        });
-        
-        // Template styles
-        document.getElementById('template-style').addEventListener('change', function(e) {
-            applyTemplateStyle(e.target.value);
-        });
-        
-        function applyTemplateStyle(style) {
-            const preview = document.getElementById('thumbnail-preview');
-            const mainTitle = document.getElementById('main-title');
-            const subtitle = document.getElementById('subtitle');
-            
-            // Reset all styles first
-            mainTitle.style.fontFamily = "'Roboto', sans-serif";
-            subtitle.style.fontFamily = "'Roboto', sans-serif";
-            mainTitle.style.fontSize = '48px';
-            subtitle.style.fontSize = '24px';
-            document.getElementById('title-size').value = 48;
-            document.getElementById('subtitle-size').value = 24;
-            document.getElementById('title-size-value').textContent = '48px';
-            document.getElementById('subtitle-size-value').textContent = '24px';
-            
-            switch(style) {
-                case 'style1': // Gaming
-                    preview.style.background = 'linear-gradient(45deg, #ff6b6b, #4ecdc4)';
-                    mainTitle.style.fontFamily = "'Oswald', sans-serif";
-                    mainTitle.style.fontSize = '52px';
-                    mainTitle.style.textShadow = '3px 3px 0 #000';
-                    document.getElementById('title-size').value = 52;
-                    document.getElementById('title-size-value').textContent = '52px';
-                    break;
-                    
-                case 'style2': // Tech
-                    preview.style.background = 'linear-gradient(45deg, #667eea, #764ba2)';
-                    mainTitle.style.fontFamily = "'Montserrat', sans-serif";
-                    mainTitle.style.fontSize = '44px';
-                    document.getElementById('title-size').value = 44;
-                    document.getElementById('title-size-value').textContent = '44px';
-                    break;
-                    
-                case 'style3': // Beauty
-                    preview.style.background = 'linear-gradient(45deg, #f093fb, #f5576c)';
-                    mainTitle.style.fontFamily = "'Poppins', sans-serif";
-                    mainTitle.style.fontSize = '48px';
-                    break;
-                    
-                case 'style4': // Minimal
-                    preview.style.background = 'linear-gradient(45deg, #f5f7fa, #c3cfe2)';
-                    mainTitle.style.color = '#333';
-                    subtitle.style.color = '#666';
-                    mainTitle.style.textShadow = 'none';
-                    subtitle.style.textShadow = 'none';
-                    document.getElementById('title-color').value = '#333333';
-                    document.getElementById('subtitle-color').value = '#666666';
-                    break;
-            }
-        }
-        
-        // Make elements draggable
-        function makeDraggable(element) {
-            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-            element.onmousedown = dragMouseDown;
+const base=(type,o)=>({id:nextId++,type,x:640,y:360,s:300,r:0,op:100,flip:1,color:'#ffdd00',line:'#000000',lineW:8,glow:0,...o});
+const text=(t,o)=>base('text',{text:t,font:'Anton',s:120,color:'#ffffff',box:false,boxColor:'#e5202b',...o});
 
-            function dragMouseDown(e) {
-                e = e || window.event;
-                e.preventDefault();
-                pos3 = e.clientX;
-                pos4 = e.clientY;
-                document.onmouseup = closeDragElement;
-                document.onmousemove = elementDrag;
-            }
+const T=[['#ff3d00','#2b0057','Anton','EPIC WIN!'],['#0061ff','#001233','Montserrat','NEW TECH'],['#ff5fa2','#ffc3a0','Poppins','GLOW UP'],['#00b09b','#f9d423','Bangers','MY VLOG'],['#b30000','#140000','Oswald','BREAKING']];
+function template(i){
+  const [c1,c2,font,title]=T[i];
+  st={c1,c2,bg:null,blur:0,bright:100,rays:18,items:[
+    text(title,{x:420,y:260,s:170,font,color:'#ffdd00',lineW:14}),
+    text('Subtitle yahan likhein',{x:420,y:450,s:60,font,box:true,boxColor:'#000000',lineW:0})]};
+  sel=null; sync();
+}
 
-            function elementDrag(e) {
-                e = e || window.event;
-                e.preventDefault();
-                pos1 = pos3 - e.clientX;
-                pos2 = pos4 - e.clientY;
-                pos3 = e.clientX;
-                pos4 = e.clientY;
-                element.style.top = (element.offsetTop - pos2) + "px";
-                element.style.left = (element.offsetLeft - pos1) + "px";
-            }
+/* Drawing */
+const fontOf=o=>`${o.font==='Poppins'||o.font==='Montserrat'?800:400} ${o.s}px "${o.font}", Arial`;
+function size(o){
+  if(o.type==='text'){
+    ctx.font=fontOf(o);
+    const L=o.text.split('\n'), lh=o.s*(o.font.includes('Urdu')?2:1.15);
+    return [Math.max(20,...L.map(l=>ctx.measureText(l).width))+o.s*.3, L.length*lh, L, lh];
+  }
+  if(o.type==='img') return [o.s, o.s*o.img.height/o.img.width];
+  if(o.type==='emoji') return [o.s*1.2,o.s*1.2];
+  return [o.s, o.type==='arrow'?o.s*.5:o.type==='box'?o.s*.6:o.s];
+}
+const tints=new WeakMap();
+function tint(img,color){
+  let c=tints.get(img);
+  if(c&&c.color===color) return c.cv;
+  const k=document.createElement('canvas'); k.width=img.width; k.height=img.height;
+  const g=k.getContext('2d'); g.drawImage(img,0,0);
+  g.globalCompositeOperation='source-in'; g.fillStyle=color; g.fillRect(0,0,k.width,k.height);
+  tints.set(img,{color,cv:k}); return k;
+}
+function draw(o){
+  const [w,h,L,lh]=size(o);
+  ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.r*Math.PI/180); ctx.scale(o.flip,1);
+  ctx.globalAlpha=o.op/100; ctx.lineJoin='round';
+  const glow=()=>{ctx.shadowColor=o.type==='img'?o.line:'#000';ctx.shadowBlur=o.glow};
+  if(o.type==='text'){
+    ctx.scale(o.flip,1); // text ulta na ho
+    ctx.font=fontOf(o); ctx.textAlign='center'; ctx.textBaseline='middle';
+    if(o.box){ctx.fillStyle=o.boxColor;ctx.fillRect(-w/2,-h/2,w,h)}
+    L.forEach((l,i)=>{
+      const y=(i-(L.length-1)/2)*lh;
+      glow();
+      if(o.lineW){ctx.strokeStyle=o.line;ctx.lineWidth=o.lineW*2;ctx.strokeText(l,0,y);ctx.shadowBlur=0}
+      ctx.fillStyle=o.color; ctx.fillText(l,0,y);
+    });
+  } else if(o.type==='img'){
+    if(o.glow){glow();ctx.drawImage(o.img,-w/2,-h/2,w,h);ctx.shadowBlur=0}
+    if(o.lineW){const t=tint(o.img,o.line);for(let a=0;a<24;a++)ctx.drawImage(t,-w/2+Math.cos(a*Math.PI/12)*o.lineW,-h/2+Math.sin(a*Math.PI/12)*o.lineW,w,h)}
+    ctx.drawImage(o.img,-w/2,-h/2,w,h);
+  } else if(o.type==='emoji'){
+    glow(); ctx.font=o.s+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#000';
+    ctx.fillText(o.text,0,o.s*.06);
+  } else {
+    ctx.beginPath();
+    if(o.type==='arrow'){[[-.5,-.2],[.05,-.2],[.05,-.5],[.5,0],[.05,.5],[.05,.2],[-.5,.2]].forEach(([a,b])=>ctx.lineTo(a*w,b*h));ctx.closePath()}
+    if(o.type==='box') ctx.rect(-w/2,-h/2,w,h);
+    if(o.type==='circle') ctx.arc(0,0,w/2,0,7);
+    if(o.type==='burst'){for(let i=0;i<32;i++){const a=i*Math.PI/16,d=i%2?w*.38:w/2;ctx.lineTo(Math.cos(a)*d,Math.sin(a)*d)}ctx.closePath()}
+    glow();
+    if(o.type==='circle'||o.type==='box'){ctx.strokeStyle=o.color;ctx.lineWidth=Math.max(8,w*.06);ctx.stroke()}
+    else{if(o.lineW){ctx.strokeStyle=o.line;ctx.lineWidth=o.lineW*2;ctx.stroke()}ctx.shadowBlur=0;ctx.fillStyle=o.color;ctx.fill()}
+  }
+  ctx.restore();
+}
+const rot=(x,y,deg)=>{const a=deg*Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]};
+const handle=o=>{const [w,h]=size(o),[x,y]=rot(w/2,h/2,o.r);return [o.x+x,o.y+y]};
+function render(clean){
+  const g=ctx.createLinearGradient(0,0,1280,720); g.addColorStop(0,st.c1); g.addColorStop(1,st.c2);
+  ctx.fillStyle=g; ctx.fillRect(0,0,1280,720);
+  if(st.bg){
+    const k=Math.max(1280/st.bg.width,720/st.bg.height)*(1+st.blur/150), w=st.bg.width*k, h=st.bg.height*k;
+    ctx.filter=`blur(${st.blur}px) brightness(${st.bright}%)`;
+    ctx.drawImage(st.bg,(1280-w)/2,(720-h)/2,w,h); ctx.filter='none';
+  }
+  if(st.rays){
+    ctx.fillStyle=`rgba(255,255,255,${st.rays/300})`;
+    for(let i=0;i<18;i++){const a=i*Math.PI/9;ctx.beginPath();ctx.moveTo(640,360);ctx.arc(640,360,900,a,a+.17);ctx.fill()}
+  }
+  st.items.forEach(draw);
+  if(sel&&!clean){
+    const [w,h]=size(sel),[hx,hy]=handle(sel);
+    ctx.save();ctx.translate(sel.x,sel.y);ctx.rotate(sel.r*Math.PI/180);
+    ctx.setLineDash([12,8]);ctx.lineWidth=3;ctx.strokeStyle='#7b3ff2';ctx.strokeRect(-w/2,-h/2,w,h);ctx.restore();
+    ctx.beginPath();ctx.arc(hx,hy,22,0,7);ctx.fillStyle='#7b3ff2';ctx.fill();
+  }
+}
 
-            function closeDragElement() {
-                document.onmouseup = null;
-                document.onmousemove = null;
-            }
-        }
+/* UI sync and history */
+function sync(){
+  $('props').hidden=!sel; $('cut').hidden=sel?.type!=='img';
+  if($('cut').hidden) $('tool').value='';
+  if(sel){
+    $('textProps').hidden=sel.type!=='text';
+    $('colorRow').hidden=sel.type==='img'||sel.type==='emoji';
+    $('lineRow').hidden=sel.type==='emoji';
+    for(const k of ['text','font','color','boxColor','line','lineW','glow','s','r','op']) if(sel[k]!==undefined) $(k).value=sel[k];
+    $('box').checked=!!sel.box;
+  }
+  for(const k of ['c1','c2','blur','bright','rays']) $(k).value=st[k];
+  render();
+}
+function save(){
+  if(!st) return;
+  hist.push({st:{...st,items:st.items.map(o=>({...o}))},sel:sel?.id});
+  if(hist.length>30) hist.shift();
+}
+$('undo').onclick=()=>{const p=hist.pop();if(!p)return;st=p.st;sel=st.items.find(o=>o.id===p.sel)||null;sync()};
+function add(o){save();st.items.push(o);sel=o;sync()}
 
-        // Apply drag functionality after page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.editable-text').forEach(makeDraggable);
-        });
-        
-        // Download functionality
-        function downloadThumbnail() {
-            const element = document.getElementById('thumbnail-preview');
-            
-            html2canvas(element).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'youtube-thumbnail.png';
-                link.href = canvas.toDataURL();
-                link.click();
-            });
-        }
-        
-        function resetTemplate() {
-            // Reset all inputs
-            document.getElementById('title-input').value = 'YOUR MAIN TITLE';
-            document.getElementById('subtitle-input').value = 'Your Subtitle Here';
-            document.getElementById('title-font').value = "'Roboto', sans-serif";
-            document.getElementById('subtitle-font').value = "'Roboto', sans-serif";
-            document.getElementById('title-size').value = 48;
-            document.getElementById('subtitle-size').value = 24;
-            document.getElementById('title-color').value = '#ffffff';
-            document.getElementById('subtitle-color').value = '#ffffff';
-            
-            // Reset preview
-            document.getElementById('main-title').textContent = 'YOUR MAIN TITLE';
-            document.getElementById('subtitle').textContent = 'Your Subtitle Here';
-            document.getElementById('main-title').style.fontFamily = "'Roboto', sans-serif";
-            document.getElementById('subtitle').style.fontFamily = "'Roboto', sans-serif";
-            document.getElementById('main-title').style.fontSize = '48px';
-            document.getElementById('subtitle').style.fontSize = '24px';
-            document.getElementById('main-title').style.color = '#ffffff';
-            document.getElementById('subtitle').style.color = '#ffffff';
-            document.getElementById('main-title').style.textShadow = '2px 2px 4px rgba(0,0,0,0.8)';
-            document.getElementById('subtitle').style.textShadow = '2px 2px 4px rgba(0,0,0,0.8)';
-            
-            document.getElementById('thumbnail-preview').style.backgroundImage = 'none';
-            document.getElementById('thumbnail-preview').style.background = '#333';
-            
-            // Update display values
-            document.getElementById('title-size-value').textContent = '48px';
-            document.getElementById('subtitle-size-value').textContent = '24px';
-        }
-    </script>
+let editing=false;
+for(const k of ['text','font','color','box','boxColor','line','lineW','glow','s','r','op','c1','c2','blur','bright','rays']){
+  $(k).addEventListener('input',e=>{
+    if(!editing){save();editing=true}
+    const t=['c1','c2','blur','bright','rays'].includes(k)?st:sel, el=e.target;
+    t[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
+    render();
+    if(k==='font') document.fonts.load(fontOf(sel),sel.text).then(()=>render());
+  });
+  $(k).addEventListener('change',()=>editing=false);
+}
+
+/* Buttons */
+$('addText').onclick=()=>add(text('NAYA TEXT'));
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>add(base(b.dataset.shape,{s:260,color:b.dataset.shape==='burst'?'#ffdd00':'#ff1f1f'})));
+'😱 🔥 😂 😍 🤯 😎 💯 ✅ ❌ ❓ ❗ 💰 🚀 ⭐ 👉 👇 🔴 🎮 🏆 ❤️ 👍 🎉 ⚡ 👀'.split(' ').forEach(e=>{
+  const b=document.createElement('button');b.textContent=e;b.onclick=()=>add(base('emoji',{text:e,s:180,lineW:0}));$('stickers').append(b);
+});
+$('del').onclick=()=>{save();st.items=st.items.filter(o=>o!==sel);sel=null;sync()};
+$('dup').onclick=()=>add({...sel,id:nextId++,x:sel.x+40,y:sel.y+40});
+$('flip').onclick=()=>{save();sel.flip*=-1;render()};
+const layer=d=>{const i=st.items.indexOf(sel),j=i+d;if(j<0||j>=st.items.length)return;save();[st.items[i],st.items[j]]=[st.items[j],st.items[i]];render()};
+$('up').onclick=()=>layer(1); $('down').onclick=()=>layer(-1);
+$('reset').onclick=()=>{save();template(0)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{save();const bg=st.bg,extra=st.items.filter(o=>o.type!=='text');template(+b.dataset.t);st.bg=bg;st.items.push(...extra);render()});
+
+/* Tabs */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+});
+
+/* Photos */
+function toCanvas(src,max){
+  const k=Math.min(1,max/Math.max(src.width,src.height)), c=document.createElement('canvas');
+  c.width=Math.round(src.width*k); c.height=Math.round(src.height*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height); return c;
+}
+function load(input,done){
+  input.onchange=async()=>{
+    const f=input.files[0]; if(!f) return;
+    try{done(toCanvas(await createImageBitmap(f),1600))}
+    catch{$('msg').textContent='Yeh photo nahi khuli. JPG ya PNG try karein.'}
+    input.value='';
+  };
+}
+load($('photo'),c=>add(base('img',{img:c,orig:c,x:900,s:Math.min(600,640*c.width/c.height),line:'#ffffff'})));
+load($('bgFile'),c=>{save();st.bg=c;render()});
+$('bgOff').onclick=()=>{save();st.bg=null;render()};
+
+/* Cutout */
+$('ai').onclick=async()=>{
+  const o=sel; $('ai').disabled=true;
+  $('msg').textContent='AI load ho raha hai. Pehli baar mein kuch time lagta hai...';
+  try{
+    const m=await import(AI_URL);
+    const blob=await new Promise(r=>o.img.toBlob(r,'image/png'));
+    const out=await (m.removeBackground||m.default)(blob);
+    const c=toCanvas(await createImageBitmap(out),1600);
+    const live=st.items.find(i=>i.id===o.id);
+    if(live){save();live.img=c;sync()}
+    $('msg').textContent='Cutout tayyar! Outline motai se sticker jaisa border banayein.';
+  }catch(err){
+    console.error(err);
+    $('msg').textContent='AI load nahi hua. Internet check karein, ya Color hatao / Eraser use karein.';
+  }
+  $('ai').disabled=false;
+};
+$('restore').onclick=()=>{save();sel.img=sel.orig;render()};
+function local(o,p){
+  const [w,h]=size(o),[x,y]=rot(p[0]-o.x,p[1]-o.y,-o.r),k=o.img.width/w;
+  return [(x*o.flip+w/2)*k,(y+h/2)*k,k];
+}
+function brush(p){
+  const [x,y,k]=local(sel,p), g=sel.img.getContext('2d');
+  g.save();g.beginPath();g.arc(x,y,$('brush').value*k,0,7);
+  if($('tool').value==='erase'){g.globalCompositeOperation='destination-out';g.fill()}
+  else{g.clip();g.drawImage(sel.orig,0,0,sel.img.width,sel.img.height)}
+  g.restore(); tints.delete(sel.img); render();
+}
+function wand(p){
+  const [x,y]=local(sel,p).map(Math.floor), W=sel.img.width, H=sel.img.height;
+  if(x<0||y<0||x>=W||y>=H) return;
+  const g=sel.img.getContext('2d'), d=g.getImageData(0,0,W,H), a=d.data, s=(y*W+x)*4;
+  const [r,gr,b]=[a[s],a[s+1],a[s+2]], tol=+$('tol').value, stack=[y*W+x], seen=new Uint8Array(W*H);
+  while(stack.length){
+    const i=stack.pop(), j=i*4;
+    if(seen[i]) continue; seen[i]=1;
+    if(!a[j+3]||Math.hypot(a[j]-r,a[j+1]-gr,a[j+2]-b)>tol) continue;
+    a[j+3]=0;
+    if(i%W) stack.push(i-1); if(i%W<W-1) stack.push(i+1);
+    if(i>=W) stack.push(i-W); if(i<W*(H-1)) stack.push(i+W);
+  }
+  g.putImageData(d,0,0); tints.delete(sel.img); render();
+}
+
+/* Pointer: drag, resize, rotate, pinch */
+const pts=new Map(); let drag=null;
+const pos=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*1280/b.width,(e.clientY-b.top)*720/b.height]};
+const gap=()=>{const [a,b]=[...pts.values()];return [Math.hypot(b[0]-a[0],b[1]-a[1]),Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI]};
+cv.onpointerdown=e=>{
+  cv.setPointerCapture(e.pointerId); const p=pos(e); pts.set(e.pointerId,p);
+  if(pts.size===2&&sel){const [d,a]=gap();drag={mode:'pinch',d,a,s:sel.s,r:sel.r};return}
+  const tool=$('tool').value;
+  if(tool&&sel?.type==='img'){
+    save(); const c=toCanvas(sel.img,1600); sel.img=c; // undo ke liye nayi copy
+    if(tool==='wand') wand(p); else {drag={mode:'brush'};brush(p)}
+    return;
+  }
+  if(sel){const [hx,hy]=handle(sel);
+    if(Math.hypot(p[0]-hx,p[1]-hy)<40){save();const dx=p[0]-sel.x,dy=p[1]-sel.y;
+      drag={mode:'size',d:Math.hypot(dx,dy),a:Math.atan2(dy,dx)*180/Math.PI,s:sel.s,r:sel.r};return}}
+  sel=[...st.items].reverse().find(o=>{const [w,h]=size(o),[x,y]=rot(p[0]-o.x,p[1]-o.y,-o.r);return Math.abs(x)<w/2&&Math.abs(y)<h/2})||null;
+  drag=null;
+  if(sel){save();drag={mode:'move',dx:p[0]-sel.x,dy:p[1]-sel.y}}
+  sync();
+};
+cv.onpointermove=e=>{
+  if(!pts.has(e.pointerId)) return;
+  const p=pos(e); pts.set(e.pointerId,p); if(!drag) return;
+  if(drag.mode==='brush') return brush(p);
+  if(drag.mode==='move'){sel.x=p[0]-drag.dx;sel.y=p[1]-drag.dy}
+  else{
+    let d,a;
+    if(drag.mode==='pinch'){if(pts.size<2)return;[d,a]=gap()}
+    else{d=Math.hypot(p[0]-sel.x,p[1]-sel.y);a=Math.atan2(p[1]-sel.y,p[0]-sel.x)*180/Math.PI}
+    sel.s=Math.max(20,Math.min(1600,drag.s*d/drag.d));
+    sel.r=Math.round(((drag.r+a-drag.a)%360+540)%360-180);
+  }
+  render();
+};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);drag=null;if(sel)sync()};
+
+/* Download */
+function download(type){
+  render(true);
+  let q=.95, url=cv.toDataURL(type,q);
+  while(type==='image/jpeg'&&url.length*.75>2e6&&q>.4){q-=.05;url=cv.toDataURL(type,q)}
+  const a=document.createElement('a');a.href=url;a.download='thumbnail.'+(type==='image/png'?'png':'jpg');a.click();
+  render();
+}
+$('png').onclick=()=>download('image/png');
+$('jpg').onclick=()=>download('image/jpeg');
+
+template(0);
+document.fonts.load('100px Anton').then(()=>render());
+document.fonts.ready.then(()=>render());
+</script>
 </body>
 </html>
